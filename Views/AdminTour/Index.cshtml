@@ -1,82 +1,70 @@
 ﻿@model IEnumerable<DoAnLTW_WebQuanLyTourDuLich.Models.Tours>
 
 @{
-    ViewBag.Title = "Index";
-    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewBag.Title = "Quản lý Tour";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml"; // <-- Dùng layout admin mới
 }
 
-<h2>Index</h2>
+@* Đây là Topbar (thanh tiêu đề) lấy từ template *@
+<div class="topbar">
+    <h2>@ViewBag.Title</h2>
+    <div class="user-chip">
+        <div class="avatar">AD</div>
+        <div>Xin chào, <strong>@(Session["FullName"]?.ToString() ?? "Admin")</strong></div>
+    </div>
+</div>
 
-<p>
-    @Html.ActionLink("Create New", "Create")
-</p>
-<table class="table">
-    <tr>
-        <th>
-            @Html.DisplayNameFor(model => model.Destinations.Name)
-        </th>
-        <th>
-            @Html.DisplayNameFor(model => model.Name)
-        </th>
-        <th>
-            @Html.DisplayNameFor(model => model.Description)
-        </th>
-        <th>
-            @Html.DisplayNameFor(model => model.BasePrice)
-        </th>
-        <th>
-            @Html.DisplayNameFor(model => model.StartDate)
-        </th>
-        <th>
-            @Html.DisplayNameFor(model => model.DurationDays)
-        </th>
-        <th>
-            @Html.DisplayNameFor(model => model.DeparturePoint)
-        </th>
-        <th>
-            @Html.DisplayNameFor(model => model.AvailableSlots)
-        </th>
-        <th>
-            @Html.DisplayNameFor(model => model.ImageUrl)
-        </th>
-        <th></th>
-    </tr>
+<div class="card">
+    <div class="card-body">
+        <p>
+            @Html.ActionLink("Tạo Tour mới", "Create", null, new { @class = "btn" })
+        </p>
 
-@foreach (var item in Model) {
-    <tr>
-        <td>
-            @Html.DisplayFor(modelItem => item.Destinations.Name)
-        </td>
-        <td>
-            @Html.DisplayFor(modelItem => item.Name)
-        </td>
-        <td>
-            @Html.DisplayFor(modelItem => item.Description)
-        </td>
-        <td>
-            @Html.DisplayFor(modelItem => item.BasePrice)
-        </td>
-        <td>
-            @Html.DisplayFor(modelItem => item.StartDate)
-        </td>
-        <td>
-            @Html.DisplayFor(modelItem => item.DurationDays)
-        </td>
-        <td>
-            @Html.DisplayFor(modelItem => item.DeparturePoint)
-        </td>
-        <td>
-            @Html.DisplayFor(modelItem => item.AvailableSlots)
-        </td>
-        <td>
-            @Html.DisplayFor(modelItem => item.ImageUrl)
-        </td>
-        <td>
-            @Html.ActionLink("Edit", "Edit", new { id=item.TourID }) |
-            @Html.ActionLink("Details", "Details", new { id=item.TourID }) |
-            @Html.ActionLink("Delete", "Delete", new { id=item.TourID })
-        </td>
-    </tr>
-}
+        @* Bọc bảng trong class của template *@
+        <table>
+            <thead>
+                <tr>
+                    <th>Ảnh</th>
+                    <th>Tên Tour</th>
+                    <th>Điểm đến</th>
+                    <th>Ngày đi</th>
+                    <th>Giá (VND)</th>
+                    <th>Chỗ</th>
+                    <th style="width:120px"></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model)
+                {
+                    <tr>
+                        <td>
+                            <img src="@Url.Content(item.ImageUrl ?? "~/")" alt="Ảnh" class="thumb" />
+                        </td>
+                        <td>
+                            @Html.DisplayFor(modelItem => item.Name)
+                        </td>
+                        <td>
+                            @* Giả sử bạn đã load được tên (sẽ xử lý sau) *@
+                            @Html.DisplayFor(modelItem => item.Destinations.Name)
+                        </td>
+                        <td>
+                            @Html.DisplayFor(modelItem => item.StartDate)
+                        </td>
+                        <td>
+                            @item.BasePrice.ToString("N0")
+                        </td>
+                        <td>
+                            @Html.DisplayFor(modelItem => item.AvailableSlots)
+                        </td>
+                        <td class="right">
+                            @* Thêm class cho các nút *@
+                            @Html.ActionLink("Sửa", "Edit", new { id = item.TourID }, new { @class = "btn btn-xs" })
+                            @Html.ActionLink("Xóa", "Delete", new { id = item.TourID }, new { @class = "btn btn-danger btn-xs" })
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
 
-</table>
+    </div>
+</div>

@@ -1,20 +1,20 @@
 ﻿using DoAnLTW_WebQuanLyTourDuLich.Models;
-using Newtonsoft.Json; // Cần để SerializeObject (đã được sử dụng trong mã gốc)
 using System;
 using System.Linq;
 using System.Web.Mvc;
-using System.Web.Security; // Cần cho FormsAuthentication
+using System.Web.Security;
 
 namespace DoAnLTW_WebQuanLyTourDuLich.Controllers
 {
     public class HomeController : Controller
     {
-        private Model1 db = new Model1(); // DbContext gắn kết database
+        private Model1 db = new Model1();
 
-        // Action mặc định hiển thị trang chủ
+        // 1. THÊM [AllowAnonymous]
+        // Cho phép người lạ xem trang chủ
+        [AllowAnonymous]
         public ActionResult Index()
         {
-            // ... (Giữ nguyên logic kiểm tra TempData) ...
             if (TempData["RegisterError"] != null)
             {
                 ViewBag.RegisterError = TempData["RegisterError"].ToString();
@@ -26,11 +26,12 @@ namespace DoAnLTW_WebQuanLyTourDuLich.Controllers
             return View();
         }
 
-        // 1. ACTION ĐĂNG KÝ (Register)
-
+        // 2. THÊM [HttpPost] VÀ [AllowAnonymous]
+        // Cho phép người lạ POST dữ liệu đăng ký
+        [HttpPost]
+        [AllowAnonymous]
         public ActionResult Register(string fullName, string username, string email, string phone, string password, string confirm)
         {
-            // ... (Giữ nguyên logic Register) ...
             if (password != confirm)
             {
                 TempData["RegisterError"] = "Mật khẩu xác nhận không khớp.";
@@ -41,15 +42,16 @@ namespace DoAnLTW_WebQuanLyTourDuLich.Controllers
                 TempData["RegisterError"] = "Email này đã được sử dụng. Vui lòng đăng nhập.";
                 return RedirectToAction("Index");
             }
-            
+
             var newUser = new User_tour
             {
                 ID_user = Guid.NewGuid().ToString("N").Substring(0, 10),
                 Full_name = fullName,
                 Email = email,
-                Phone = int.TryParse(phone, out int p) ? p : 0, // Nhớ sửa lỗi 'int' như mình nói ở lần trước
-                Username = username, // Dùng username do người dùng cung cấp
-                Pass_word = System.Web.Helpers.Crypto.HashPassword(password)
+                Phone = int.TryParse(phone, out int p) ? p : 0, // <-- Sửa lại thành 'string' (như đã nói ở bước trước)
+                Username = username,
+                Pass_word = System.Web.Helpers.Crypto.HashPassword(password),
+                IsAdmin = false // Mặc định là user thường
             };
 
             db.User_tour.Add(newUser);
@@ -60,76 +62,62 @@ namespace DoAnLTW_WebQuanLyTourDuLich.Controllers
         }
 
 
-        // --- SỬA ĐỔI: 2. ACTION ĐĂNG NHẬP (Login) ---
-       
+        // 3. THÊM [HttpPost] VÀ [AllowAnonymous]
+        // Cho phép người lạ POST dữ liệu đăng nhập
+        [HttpPost]
+        [AllowAnonymous]
         public ActionResult Login(string username, string password)
         {
-            // Bước 1: Tìm người dùng bằng email HOẶC username trước.
             var user = db.User_tour.FirstOrDefault(u => u.Email == username || u.Username == username);
 
-            // Bước 2: Kiểm tra xem người dùng có tồn tại KHÔNG, VÀ mật khẩu nhập vào có đúng không.
-            // Dùng Crypto.VerifyHashedPassword để so sánh mật khẩu thô với chuỗi đã mã hóa.
             if (user != null && System.Web.Helpers.Crypto.VerifyHashedPassword(user.Pass_word, password))
             {
                 // Đăng nhập thành công!
+                // Tạo vé xác thực
                 FormsAuthentication.SetAuthCookie(user.Username, false);
+
+                // Lưu session
                 Session["Username"] = user.Username;
                 Session["FullName"] = user.Full_name;
                 Session["IsAdmin"] = user.IsAdmin;
 
-                // ... (phần còn lại của code xử lý đăng nhập thành công) ...
-
                 if (user.IsAdmin == true)
                 {
-                    // Nếu là Admin, chuyển hướng đến trang quản lý Tour
                     return RedirectToAction("Index", "AdminTour");
                 }
                 else
                 {
-                    // Nếu là người dùng thường, về trang chủ
                     return RedirectToAction("Index", "Home");
                 }
-                ;
             }
             else
             {
-                // Đăng nhập thất bại.
                 TempData["LoginError"] = "Tên đăng nhập hoặc mật khẩu không đúng.";
                 return RedirectToAction("Index");
             }
         }
 
-        // --- SỬA ĐỔI: 3. ACTION ĐĂNG XUẤT (Logout) ---
-      // Bổ sung bảo mật
+        // 4. THÊM [HttpPost]
+        // (Giả sử _Layout.cshtml của bạn dùng Form POST để Logout)
+        [HttpPost]
         public ActionResult Logout()
         {
-            // 1. Xóa Forms Authentication Session/Cookie
             FormsAuthentication.SignOut();
-
-            // 2. Xóa các Session tùy chỉnh đã lưu
             Session.Clear();
-            Session.Abandon(); // Chấm dứt phiên làm việc
-
-            // 3. Xóa TempData (Đảm bảo dọn dẹp)
+            Session.Abandon();
             TempData.Clear();
-
-            // Chuyển hướng về trang chủ
             return RedirectToAction("Index");
         }
 
+        // ... (Các action About, Contact nếu có) ...
 
-        // Các Action khác...
-
-        public ActionResult About()
+        protected override void Dispose(bool disposing)
         {
-            ViewBag.Message = "Your application description page.";
-            return View();
-        }
-
-        public ActionResult Contact()
-        {
-            ViewBag.Message = "Your contact page.";
-            return View();
+            if (disposing)
+            {
+                db.Dispose();
+            }
+            base.Dispose(disposing);
         }
     }
 }

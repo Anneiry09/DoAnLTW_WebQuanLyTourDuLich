@@ -2,16 +2,7 @@
     Sử dụng Session để kiểm tra trạng thái đăng nhập và hiển thị UI phù hợp.
     LƯU Ý: Nếu bạn sử dụng FormsAuthentication, nên kiểm tra qua User.Identity.IsAuthenticated.
 *@
-@{
-    // Lấy thông tin người dùng từ Session
-    var isLoggedIn = Session["Username"] != null;
-    var fullName = Session["FullName"]?.ToString() ?? Session["Username"]?.ToString() ?? "Bạn";
 
-    // Logic trích xuất tên gọi và tên viết tắt (Không cần thay đổi)
-    var firstName = fullName.Trim().Split(' ').Last();
-    var initials = string.Join("", fullName.Trim().Split(' ').Where(w => !string.IsNullOrWhiteSpace(w)).Select(w => w[0])).ToUpper();
-    initials = initials.Length >= 2 ? initials.Substring(0, 2) : initials.PadRight(2, '?');
-}
 
 <!DOCTYPE html>
 <html lang="vi">
@@ -21,6 +12,7 @@
     <title>@ViewData["Title"] - Anneiry</title>
     <link href="@Url.Content("~/Content/site.css")" rel="stylesheet" type="text/css" />
     @* Thêm liên kết đến jQuery và Bootstrap (hoặc thư viện JS/CSS chính của bạn) nếu cần *@
+    @RenderSection("Styles", required: false)
 </head>
 <body>
 
@@ -33,39 +25,62 @@
                         <a href="#tour">Tour</a>
                         <a href="#care">Chăm sóc KH</a>
                         <a href="#reviews">Đánh giá</a>
-                        <a href="#destinations">Điểm đến</a>
+                        <a href="#destinations">Điểm đến</a>    
                     </div>
 
-                    <div class="auth" id="authArea">
-                        @if (isLoggedIn)
-                        {
-                            <div class="user-wrap" id="userWrap" data-open="false">
-                                <button id="userBtn" type="button" class="user-chip" aria-haspopup="menu" aria-expanded="false">
-                                    <span class="avatar" aria-hidden="true">@initials</span>
-                                    <span class="hello">Xin chào, <strong>@firstName</strong></span>
-                                    <svg class="chev" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                                        <path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
-                                    </svg>
-                                </button>
-                                <ul id="userMenu" class="user-menu" role="menu">
-                                    <li><a role="menuitem" href="#account">Tài khoản</a></li>
-                                    <li>
-                                        <form action="@Url.Action("Logout", "Home")" method="post" style="padding:0;margin:0;">
-                                            @*@Html.AntiForgeryToken()*@
-                                            <button type="submit" role="menuitem" class="btn-logout">Đăng xuất</button>
-                                        </form>
-                                    </li>
-                                </ul>
-                            </div>
-                        }
-                        else
-                        {
-                            <a id="btnLogin" role="button" href="javascript:void(0)" class="btn">Đăng nhập</a>
-                            <a id="btnRegister" role="button" href="javascript:void(0)" class="btn">Đăng ký</a>
-                        }
-                    </div>
+                   @* File: ~/Views/Shared/_Layout.cshtml (Sửa khối "auth") *@
 
-                </div>
+<div class="auth" id="authArea">
+
+    @if (User.Identity.IsAuthenticated)
+    {
+        @* Lấy thông tin từ Session (do HomeController.cs tạo ra) *@
+    bool isAdmin = (Session["IsAdmin"] as bool?) ?? false;
+    var isLoggedIn = Session["Username"] != null;
+    var fullName = Session["FullName"]?.ToString() ?? Session["Username"]?.ToString() ?? "Bạn";
+
+        @* Logic tạo tên (Giữ nguyên) *@
+    var firstName = fullName.Trim().Split(' ').Last();
+    var initials = string.Join("", fullName.Trim().Split(' ').Where(w => !string.IsNullOrWhiteSpace(w)).Select(w => w[0])).ToUpper();
+    initials = initials.Length >= 2 ? initials.Substring(0, 2) : initials.PadRight(2, '?');
+        @* HTML NÀY PHẢI KHỚP VỚI CSS TRONG Site.css (từ dòng 410)
+        *@
+        <div class="user-wrap" id="userWrap" data-open="false">
+            <button id="userBtn" type="button" class="user-chip" aria-haspopup="menu" aria-expanded="false">
+                <span class="avatar" aria-hidden="true">@initials</span>
+                <span class="hello">Xin chào, <strong>@firstName</strong></span>
+                <svg class="chev" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" /></svg>
+            </button>
+            <ul id="userMenu" class="user-menu" role="menu">
+
+                @if (isAdmin)
+                {
+                    <li><a role="menuitem" href="@Url.Action("Index", "AdminTour")">Trang Quản lý</a></li>
+                }
+                else
+                {
+                    <li><a role="menuitem" href="@Url.Action("Profile", "Account")">Tài khoản</a></li>
+                }
+                
+                <li>
+                    @using (Html.BeginForm("Logout", "Home", FormMethod.Post, new { id = "logoutForm" }))
+                    {
+                        @Html.AntiForgeryToken()
+                        <a role="menuitem" href="javascript:document.getElementById('logoutForm').submit()" style="display: block; width: 100%; text-align: left; background: none; border: 0; font: inherit; cursor: pointer;">
+                            Đăng xuất
+                        </a>
+                    }
+                </li>
+            </ul>
+        </div>
+    }
+    else
+    {
+        <a id="btnLogin" role="button" href="javascript:void(0)" class="btn">Đăng nhập</a>
+        <a id="btnRegister" role="button" href="javascript:void(0)" class="btn">Đăng ký</a>
+    }
+
+</div>
             </nav>
         </div>
     </header>

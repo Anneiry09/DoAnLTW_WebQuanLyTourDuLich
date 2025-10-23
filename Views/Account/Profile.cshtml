@@ -1,0 +1,154 @@
+﻿@model DoAnLTW_WebQuanLyTourDuLich.Models.ProfileViewModel
+
+@{
+    ViewBag.Title = "Hồ sơ người dùng";
+    Layout = "~/Views/Shared/_Layout.cshtml"; // Dùng layout CHUNG của trang chủ
+
+    // Logic lấy tên viết tắt (từ file HTML)
+    var initials = (Model.UserInfo.Full_name ?? Model.UserInfo.Username ?? "U").Trim()[0].ToString().ToUpper();
+}
+
+@* Thêm file CSS profile.css (Bước 1) vào trang này *@
+@section Styles {
+    <link href="@Url.Content("~/Content/profile.css")" rel="stylesheet" />
+}
+
+@*
+    LƯU Ý: Chúng ta sẽ KHÔNG dùng Topbar của file Test.html
+    vì _Layout.cshtml đã có Topbar (Header) chung rồi.
+*@
+
+<div class="container" style="margin-top: 1.5rem;">
+    @* Thêm chút margin-top *@
+
+    @* Khối hiển thị thông báo (Lấy từ Controller) *@
+    <div id="msg">
+        @if (TempData["ProfileMessage"] != null)
+        {
+            <div class="alert alert-success">@TempData["ProfileMessage"]</div>
+        }
+        @if (TempData["PasswordError"] != null)
+        {
+            <div class="alert alert-danger">@TempData["PasswordError"]</div>
+        }
+    </div>
+
+    <div class="grid">
+        <div class="card">
+            <div class="card-body">
+                <div class="media">
+                    <div class="avatar-big">@initials</div>
+                    <div>
+                        <h2 class="panel-title">@Model.UserInfo.Full_name</h2>
+                        <div class="muted">@Model.UserInfo.Email</div>
+                        <small class="muted">Tên đăng nhập: <span>@Model.UserInfo.Username</span></small>
+                    </div>
+                </div>
+
+                <hr style="border:none;border-top:1px solid var(--border);margin:12px 0">
+
+                <h3 class="panel-title">Cập nhật thông tin</h3>
+
+                @* Form này trỏ về Action "UpdateProfile" *@
+                @using (Html.BeginForm("UpdateProfile", "Account", FormMethod.Post, new { id = "formProfile" }))
+                {
+                    @Html.AntiForgeryToken()
+                    <div class="row">
+                        <div>
+                            <label>Họ & tên</label>
+                            @Html.TextBoxFor(m => m.UserInfo.Full_name, new { @id = "Full_name", required = "required" })
+                        </div>
+                        <div>
+                            <label>Email</label>
+                            @Html.TextBoxFor(m => m.UserInfo.Email, new { @id = "Email", type = "email", required = "required" })
+                        </div>
+                    </div>
+                    <div class="row row-1" style="margin-top:10px">
+                        <div>
+                            <label>Điện thoại</label>
+                            @Html.TextBoxFor(m => m.UserInfo.Phone, new { @id = "Phone", type = "tel", placeholder = "09xxxxxxxx" })
+                        </div>
+                    </div>
+                    <div style="margin-top:10px">
+                        <button class="btn" type="submit">Lưu thay đổi</button>
+                    </div>
+                }
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-body">
+                <h3 class="panel-title">Đổi mật khẩu</h3>
+
+                @* Form này trỏ về Action "ChangePassword" *@
+                @using (Html.BeginForm("ChangePassword", "Account", FormMethod.Post, new { id = "formPwd" }))
+                {
+                    @Html.AntiForgeryToken()
+                    <div class="row row-1">
+                        <div>
+                            <label>Mật khẩu hiện tại</label>
+                            <input name="OldPassword" type="password" required>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div>
+                            <label>Mật khẩu mới</label>
+                            <input name="NewPassword" type="password" required>
+                        </div>
+                        <div>
+                            <label>Xác nhận mật khẩu mới</label>
+                            <input name="ConfirmPassword" type="password" required>
+                        </div>
+                    </div>
+                    <div style="margin-top:10px">
+                        <button class="btn" type="submit">Đổi mật khẩu</button>
+                    </div>
+                }
+
+                <hr style="border:none;border-top:1px solid var(--border);margin:12px 0">
+
+                <div>
+                    <div class="muted">Tổng Booking (PAID): <strong>@Model.PaidCount</strong></div>
+                    <div class="muted">Tổng chi tiêu (PAID): <strong>@Model.PaidSum.ToString("N0") đ</strong></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card" style="margin-top:16px">
+        <div class="card-body">
+            <h3 class="panel-title">Booking gần đây</h3>
+            <table id="tblBooks" style="margin-top:8px">
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Tour</th>
+                        <th>Ngày đặt</th>
+                        <th>SL</th>
+                        <th>Tổng</th>
+                        <th>Trạng thái</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var booking in Model.RecentBookings)
+                    {
+                        <tr>
+                            <td>@booking.BookingID</td>
+                            <td>@(booking.Tour?.Name ?? "N/A")</td> @* Cần .Include(b => b.Tour) trong Controller *@
+                            <td>@booking.BookingDate.ToString("dd/MM/yyyy")</td>
+                            <td>@booking.NumberOfPeople</td>
+                            <td>@booking.TotalPrice.ToString("N0") đ</td>
+                            <td>@booking.Status</td>
+                        </tr>
+                    }
+                    @if (!Model.RecentBookings.Any())
+                    {
+                        <tr>
+                            <td colspan="6" style="text-align:center; color: var(--muted);">Bạn chưa đặt tour nào.</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

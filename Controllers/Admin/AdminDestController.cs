@@ -8,114 +8,109 @@ using System.Web;
 using System.Web.Mvc;
 using DoAnLTW_WebQuanLyTourDuLich.Models;
 
-namespace DoAnLTW_WebQuanLyTourDuLich.Controllers
+namespace DoAnLTW_WebQuanLyTourDuLich.Controllers.Admin
 {
-    public class AdminTourController : Controller
+    public class AdminDestController : Controller
     {
         private Model1 db = new Model1();
 
-        // GET: AdminTour
+        // GET: AdminDest
         public ActionResult Index()
         {
-            var tours = db.Tours.Include(t => t.Destinations);
-            return View(tours.ToList());
+            return View(db.Destinations.ToList());
         }
 
-        // GET: AdminTour/Details/5
+        // GET: AdminDest/Details/5
         public ActionResult Details(int? id)
         {
             if (id == null)
             {
                 return new HttpStatusCodeResult(HttpStatusCode.BadRequest);
             }
-            Tours tours = db.Tours.Find(id);
-            if (tours == null)
+            Destinations destinations = db.Destinations.Find(id);
+            if (destinations == null)
             {
                 return HttpNotFound();
             }
-            return View(tours);
+            return View(destinations);
         }
 
-        // GET: AdminTour/Create
+        // GET: AdminDest/Create
         public ActionResult Create()
         {
-            ViewBag.DestinationID = new SelectList(db.Destinations, "DestinationID", "Name");
             return View();
         }
 
-        // POST: AdminTour/Create
+        // POST: AdminDest/Create
         // To protect from overposting attacks, enable the specific properties you want to bind to, for 
         // more details see https://go.microsoft.com/fwlink/?LinkId=317598.
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public ActionResult Create([Bind(Include = "TourID,Name,Description,BasePrice,StartDate,DurationDays,DeparturePoint,AvailableSlots,ImageUrl,DestinationID")] Tours tours)
+        public ActionResult Create([Bind(Include = "DestinationID,Name,Description,ImageUrl")] Destinations destinations)
         {
             if (ModelState.IsValid)
             {
-                db.Tours.Add(tours);
+                db.Destinations.Add(destinations);
                 db.SaveChanges();
                 return RedirectToAction("Index");
             }
 
-            ViewBag.DestinationID = new SelectList(db.Destinations, "DestinationID", "Name", tours.DestinationID);
-            return View(tours);
+            return View(destinations);
         }
 
-        // GET: AdminTour/Edit/5
+        // GET: AdminDest/Edit/5
         public ActionResult Edit(int? id)
         {
             if (id == null)
             {
                 return new HttpStatusCodeResult(HttpStatusCode.BadRequest);
             }
-            Tours tours = db.Tours.Find(id);
-            if (tours == null)
+            Destinations destinations = db.Destinations.Find(id);
+            if (destinations == null)
             {
                 return HttpNotFound();
             }
-            ViewBag.DestinationID = new SelectList(db.Destinations, "DestinationID", "Name", tours.DestinationID);
-            return View(tours);
+            return View(destinations);
         }
 
-        // POST: AdminTour/Edit/5
+        // POST: AdminDest/Edit/5
         // To protect from overposting attacks, enable the specific properties you want to bind to, for 
         // more details see https://go.microsoft.com/fwlink/?LinkId=317598.
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public ActionResult Edit([Bind(Include = "TourID,Name,Description,BasePrice,StartDate,DurationDays,DeparturePoint,AvailableSlots,ImageUrl,DestinationID")] Tours tours)
+        public ActionResult Edit([Bind(Include = "DestinationID,Name,Description,ImageUrl")] Destinations destinations)
         {
             if (ModelState.IsValid)
             {
-                db.Entry(tours).State = EntityState.Modified;
+                db.Entry(destinations).State = EntityState.Modified;
                 db.SaveChanges();
                 return RedirectToAction("Index");
             }
-            ViewBag.DestinationID = new SelectList(db.Destinations, "DestinationID", "Name", tours.DestinationID);
-            return View(tours);
+            return View(destinations);
         }
 
-        // GET: AdminTour/Delete/5
+        // GET: AdminDest/Delete/5
         public ActionResult Delete(int? id)
         {
             if (id == null)
             {
                 return new HttpStatusCodeResult(HttpStatusCode.BadRequest);
             }
-            Tours tours = db.Tours.Find(id);
-            if (tours == null)
+            Destinations destinations = db.Destinations.Find(id);
+            if (destinations == null)
             {
                 return HttpNotFound();
             }
-            return View(tours);
+            return View(destinations);
         }
 
-        // POST: AdminTour/Delete/5
+        // POST: AdminDest/Delete/5
         [HttpPost, ActionName("Delete")]
         [ValidateAntiForgeryToken]
         public ActionResult DeleteConfirmed(int id)
         {
-            Tours tours = db.Tours.Find(id);
-            db.Tours.Remove(tours);
+            Destinations destinations = db.Destinations.Find(id);
+            db.Destinations.Remove(destinations);
             db.SaveChanges();
             return RedirectToAction("Index");
         }

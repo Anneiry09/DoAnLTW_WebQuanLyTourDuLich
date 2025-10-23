@@ -1,0 +1,50 @@
+﻿@* File: ~/Views/Shared/_AdminLayout.cshtml (ĐÃ DỌN DẸP SẠCH) *@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>@ViewBag.Title - Admin Panel</title>
+
+    @* Link đến file CSS bạn vừa sửa ở Bước 1 *@
+    <link href="@Url.Content("~/Content/admin.css")" rel="stylesheet" />
+</head>
+<body>
+    <div class="layout">
+        <aside class="sidebar">
+            <div class="brand">
+                <div class="logo"></div>
+                <h1>Travel Admin</h1>
+            </div>
+            <nav class="nav">
+                @* Logic này sẽ tự động tô sáng link (active) *@
+                <a href="@Url.Action("Index", "AdminTour")" class="@(ViewContext.RouteData.Values["controller"].ToString() == "AdminTour" ? "active" : "")">
+                    🧭 Tour
+                </a>
+                <a href="@Url.Action("Index", "AdminDest")" class="@(ViewContext.RouteData.Values["controller"].ToString() == "AdminDest" ? "active" : "")">
+                    🌏 Điểm đến
+                </a>
+                <a href="@Url.Action("Index", "AdminUser")" class="@(ViewContext.RouteData.Values["controller"].ToString() == "AdminUser" ? "active" : "")">
+                    👤 Người dùng
+                </a>
+                <a href="@Url.Action("Index", "AdminBooking")" class="@(ViewContext.RouteData.Values["controller"].ToString() == "AdminBooking" ? "active" : "")">
+                    🧾 Bookings
+                </a>
+
+                @* Link quay về trang chủ User *@
+                <a href="@Url.Action("Index", "Home")" style="margin-top: 30px;">🏠 Về trang chủ</a>
+            </nav>
+        </aside>
+
+        <main class="main">
+            @* CHỈ GIỮ LẠI DÒNG NÀY *@
+            @* XÓA TẤT CẢ HTML DEMO (panel-dash, panel-users...) *@
+            @RenderBody()
+        </main>
+    </div>
+
+    @* XÓA TẤT CẢ JAVASCRIPT DEMO (let users = ...) *@
+    @RenderSection("scripts", required: false)
+
+</body>
+</html>
