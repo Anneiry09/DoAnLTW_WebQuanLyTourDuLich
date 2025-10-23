@@ -155,6 +155,10 @@
     <Compile Include="Migrations\202510221530596_ThemCotIsAdminVaoUserTour.Designer.cs">
       <DependentUpon>202510221530596_ThemCotIsAdminVaoUserTour.cs</DependentUpon>
     </Compile>
+    <Compile Include="Migrations\202510231101575_ThemCotResetPassword.cs" />
+    <Compile Include="Migrations\202510231101575_ThemCotResetPassword.Designer.cs">
+      <DependentUpon>202510231101575_ThemCotResetPassword.cs</DependentUpon>
+    </Compile>
     <Compile Include="Migrations\Configuration.cs" />
     <Compile Include="Models\Bookings.cs" />
     <Compile Include="Models\Destinations.cs" />
@@ -240,6 +244,8 @@
     <Content Include="Views\AdminBooking\Edit.cshtml" />
     <Content Include="Views\AdminBooking\Index.cshtml" />
     <Content Include="Views\Account\Profile.cshtml" />
+    <Content Include="Views\Account\ForgotPassword.cshtml" />
+    <Content Include="Views\Account\ResetPassword.cshtml" />
   </ItemGroup>
   <ItemGroup>
     <Folder Include="App_Data\" />
@@ -285,6 +291,9 @@
     </EmbeddedResource>
     <EmbeddedResource Include="Migrations\202510221530596_ThemCotIsAdminVaoUserTour.resx">
       <DependentUpon>202510221530596_ThemCotIsAdminVaoUserTour.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Migrations\202510231101575_ThemCotResetPassword.resx">
+      <DependentUpon>202510231101575_ThemCotResetPassword.cs</DependentUpon>
     </EmbeddedResource>
   </ItemGroup>
   <PropertyGroup>

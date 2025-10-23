@@ -36,6 +36,9 @@
 
         public int? Phone { get; set; }  // SQL: int (cho phép NULL)
         public bool IsAdmin { get; set; }
+
+        public string ResetPasswordToken { get; set; } // Lưu mã khôi phục
+        public DateTime? ResetPasswordTokenExpiry { get; set; } // Thời gian mã hết hạn
         public virtual ICollection<Bookings> Bookings { get; set; }
     }
 }

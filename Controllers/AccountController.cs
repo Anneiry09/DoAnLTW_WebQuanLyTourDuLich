@@ -6,6 +6,9 @@ using System.Linq;
 using System.Security.Policy;
 using System.Web;
 using System.Web.Mvc;
+using System.Net.Mail;
+using System.Net;
+using System.Configuration; // Để đọc Web.config
 
 namespace DoAnLTW_WebQuanLyTourDuLich.Controllers
 {
@@ -152,5 +155,139 @@ namespace DoAnLTW_WebQuanLyTourDuLich.Controllers
             TempData["ProfileMessage"] = "Đổi mật khẩu thành công!";
             return RedirectToAction("Profile");
         }
+        // GET: /Account/ForgotPassword
+        [AllowAnonymous]
+        public ActionResult ForgotPassword()
+        {
+            return View();
+        }
+
+        // POST: /Account/ForgotPassword
+        [HttpPost]
+        [AllowAnonymous]
+        [ValidateAntiForgeryToken]
+        public ActionResult ForgotPassword(string email)
+        {
+            // 1. Tìm user bằng email
+            var user = db.User_tour.FirstOrDefault(u => u.Email == email);
+
+            // 2. Chỉ xử lý (tạo token, gửi mail) nếu user tồn tại
+            if (user != null)
+            {
+                try
+                {
+                    // Tạo Token và cập nhật DB
+                    string token = Guid.NewGuid().ToString("N");
+                    user.ResetPasswordToken = token;
+                    user.ResetPasswordTokenExpiry = DateTime.Now.AddMinutes(5); // Thời hạn 5 phút
+                    db.Entry(user).State = EntityState.Modified;
+                    db.SaveChanges();
+
+                    // Tạo link và gửi email
+                    var resetLink = Url.Action("ResetPassword", "Account",
+                        new { token = token }, Request.Url.Scheme);
+
+                    SendResetEmail(user.Email, resetLink);
+                }
+                catch (Exception ex)
+                {
+                    // Ghi log lỗi gửi mail ở đây nếu cần, nhưng KHÔNG báo lỗi chi tiết cho người dùng
+                    // Logger.LogError("Lỗi gửi mail quên mật khẩu cho " + email, ex); 
+                }
+            }
+
+            // 3. Bất kể user có tồn tại hay không, hoặc gửi mail có lỗi hay không,
+            //    LUÔN trả về cùng một thông báo chung chung.
+            ViewBag.Message = "Nếu email bạn nhập tồn tại trong hệ thống, một link khôi phục mật khẩu đã được gửi đi. Vui lòng kiểm tra hộp thư (cả mục Spam).";
+
+            return View(); // Trả lại form Quên mật khẩu kèm thông báo chung chung
+        }
+
+        // HÀM GỬI EMAIL (dùng riêng tư trong Controller này)
+        private void SendResetEmail(string toEmail, string resetLink)
+        {
+            // Đọc cài đặt từ Web.config
+            var fromEmail = ConfigurationManager.AppSettings["SmtpUser"];
+            var fromPassword = ConfigurationManager.AppSettings["SmtpPass"];
+
+            var smtpClient = new SmtpClient("smtp.gmail.com", 587)
+            {
+                Credentials = new NetworkCredential(fromEmail, fromPassword),
+                EnableSsl = true,
+                DeliveryMethod = SmtpDeliveryMethod.Network
+            };
+
+            var mailMessage = new MailMessage
+            {
+                From = new MailAddress(fromEmail, "Anneiry Admin"),
+                Subject = "Khôi phục mật khẩu tài khoản Travel",
+                Body = $"<p>Bạn đã yêu cầu khôi phục mật khẩu.</p>" +
+                       $"<p>Vui lòng bấm vào link sau để đặt mật khẩu mới (link có hiệu lực 1 giờ):</p>" +
+                       $"<a href='{resetLink}'>{resetLink}</a>",
+                IsBodyHtml = true,
+            };
+            mailMessage.To.Add(toEmail);
+
+            smtpClient.Send(mailMessage);
+        }
+
+        // GET: /Account/ResetPassword
+[AllowAnonymous]
+public ActionResult ResetPassword(string token)
+{
+    // 1. Tìm user bằng token
+    var user = db.User_tour.FirstOrDefault(u => 
+        u.ResetPasswordToken == token && 
+        u.ResetPasswordTokenExpiry > DateTime.Now); // 2. Đảm bảo token còn hạn
+
+    if (user == null)
+    {
+        // Nếu token sai hoặc hết hạn
+        TempData["LoginError"] = "Link khôi phục không hợp lệ hoặc đã hết hạn.";
+        return RedirectToAction("Index", "Home");
+    }
+
+    // Gửi token sang View để lưu vào hidden field
+    ViewBag.Token = token;
+    return View();
+}
+
+// POST: /Account/ResetPassword
+[HttpPost]
+[AllowAnonymous]
+[ValidateAntiForgeryToken]
+public ActionResult ResetPassword(string token, string NewPassword, string ConfirmPassword)
+{
+    if (NewPassword != ConfirmPassword)
+    {
+        ViewBag.Token = token;
+        ViewBag.Error = "Mật khẩu xác nhận không khớp.";
+        return View();
+    }
+
+    // 1. Tìm lại user (kiểm tra lần nữa)
+    var user = db.User_tour.FirstOrDefault(u => 
+        u.ResetPasswordToken == token && 
+        u.ResetPasswordTokenExpiry > DateTime.Now);
+
+    if (user == null)
+    {
+        TempData["LoginError"] = "Link khôi phục không hợp lệ hoặc đã hết hạn.";
+        return RedirectToAction("Index", "Home");
+    }
+
+    // 2. Mọi thứ OK, hash mật khẩu mới
+    user.Pass_word = System.Web.Helpers.Crypto.HashPassword(NewPassword);
+
+    // 3. Xóa token (để không bị dùng lại)
+    user.ResetPasswordToken = null;
+    user.ResetPasswordTokenExpiry = null;
+
+    db.Entry(user).State = EntityState.Modified;
+    db.SaveChanges();
+
+    TempData["RegisterSuccess"] = "Đổi mật khẩu thành công! Hãy đăng nhập.";
+    return RedirectToAction("Index", "Home");
+}
     }
 }

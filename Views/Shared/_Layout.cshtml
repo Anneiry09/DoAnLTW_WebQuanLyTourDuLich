@@ -1,6 +1,6 @@
 ﻿@*
-    Sử dụng Session để kiểm tra trạng thái đăng nhập và hiển thị UI phù hợp.
-    LƯU Ý: Nếu bạn sử dụng FormsAuthentication, nên kiểm tra qua User.Identity.IsAuthenticated.
+   Sử dụng Session để kiểm tra trạng thái đăng nhập và hiển thị UI phù hợp.
+   kiểm tra qua User.Identity.IsAuthenticated.
 *@
 
 
@@ -39,12 +39,11 @@
     var isLoggedIn = Session["Username"] != null;
     var fullName = Session["FullName"]?.ToString() ?? Session["Username"]?.ToString() ?? "Bạn";
 
-        @* Logic tạo tên (Giữ nguyên) *@
+        @* Logic tạo tên  *@
     var firstName = fullName.Trim().Split(' ').Last();
     var initials = string.Join("", fullName.Trim().Split(' ').Where(w => !string.IsNullOrWhiteSpace(w)).Select(w => w[0])).ToUpper();
     initials = initials.Length >= 2 ? initials.Substring(0, 2) : initials.PadRight(2, '?');
-        @* HTML NÀY PHẢI KHỚP VỚI CSS TRONG Site.css (từ dòng 410)
-        *@
+
         <div class="user-wrap" id="userWrap" data-open="false">
             <button id="userBtn" type="button" class="user-chip" aria-haspopup="menu" aria-expanded="false">
                 <span class="avatar" aria-hidden="true">@initials</span>
@@ -65,7 +64,7 @@
                 <li>
                     @using (Html.BeginForm("Logout", "Home", FormMethod.Post, new { id = "logoutForm" }))
                     {
-                        @Html.AntiForgeryToken()
+                        @*@Html.AntiForgeryToken()*@
                         <a role="menuitem" href="javascript:document.getElementById('logoutForm').submit()" style="display: block; width: 100%; text-align: left; background: none; border: 0; font: inherit; cursor: pointer;">
                             Đăng xuất
                         </a>
@@ -111,7 +110,7 @@
     @RenderSection("Scripts", required: false)
 
     <script>
-        // Logic đóng mở menu user chip (Không cần thay đổi nhiều)
+        // Logic đóng mở menu user chip 
         const wrap = document.getElementById('userWrap');
         const btn = document.getElementById('userBtn');
 
